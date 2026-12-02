@@ -1,3 +1,4 @@
+import { HachiPush } from "./HachiPush";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AlertTriangle, AtSign, Bell, CheckCircle2, CircleHelp, HandHelping, Info, KeyRound, LogIn, Newspaper, Pin, RotateCcw, Trash2, Wallet, X, type LucideIcon } from "lucide-react";
 import { api, useStore, openThread, type Action } from "@/state/store";
@@ -251,6 +252,7 @@ export function NotificationsPanel() {
           <NotificationRow key={entry.id} entry={entry} title={entry.title} now={now} bot={notificationBotForAvatar(entry, state.bots)} threadName={notificationThreadName(entry, state)} onOpen={() => openRow(entry)} />
         ))}
       </div>
+      <HachiPush />
       <div className="border-t border-hairline/40 px-3.5 py-2 text-center text-[12px] text-ink-tertiary">
         {t("notifications.retention")}
       </div>

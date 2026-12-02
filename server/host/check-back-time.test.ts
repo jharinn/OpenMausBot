@@ -79,3 +79,15 @@ describe("wallClockLabel", () => {
     expect(wallClockLabel(Date.UTC(2026, 10, 20, 14, 0), "America/New_York")).toBe("Fri 20 Nov 09:00");
   });
 });
+
+describe("Korean spoken times", () => {
+  it("keeps the last corrected time and uses the caller's zone", () => {
+    expect(at("내일 오후 한 시. 아니 두 시", "Asia/Seoul")).toBe("2026-11-20T05:00:00.000Z");
+    expect(at("내일 오전 열두 시 반", "Asia/Seoul")).toBe("2026-11-19T15:30:00.000Z");
+    expect(at("내일 오후 1시, 아니 14:30", "America/New_York")).toBe("2026-11-20T19:30:00.000Z");
+    expect(at("3분 뒤")).toBe("2026-11-19T14:03:00.000Z");
+  });
+  it.each(["내일 점심", "내일 두 시", "오후 14시", "오전 8시 75분", "내일 25:45", "0분 후", "오후 한 시 아니 취소"])("leaves %s unresolved", (when) => {
+    expect(parseWhen(when, NOW, "Asia/Seoul").ok).toBe(false);
+  });
+});

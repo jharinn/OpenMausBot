@@ -152,12 +152,46 @@ function resolveDay(day: DayWord | null, clock: [number, number] | null, now: nu
   return candidate > now ? candidate : on(addDays(today, ahead + 7));
 }
 
+const KOREAN_HOURS = ["", "한", "두", "세", "네", "다섯", "여섯", "일곱", "여덟", "아홉", "열", "열한", "열두"];
+const KOREAN_UNITS: Record<string, number> = { 초: 1000, 분: MINUTE, 시간: HOUR, 일: DAY };
+
+function koreanWhen(text: string, now: number, zone: string): number | null {
+  const relative = /^(\d{1,6})\s*(초|분|시간|일)\s*(?:뒤|후)$/.exec(text);
+  if (relative) return Number(relative[1]) > 0 ? now + Number(relative[1]) * KOREAN_UNITS[relative[2]!]! : null;
+
+  const parts = text.split(/\s*[.,，]?\s*아니(?:고|라)?\s*[,，]?\s*/);
+  let day: DayWord | null = null;
+  let period = "";
+  let clock: [number, number] | null = null;
+  for (const part of parts) {
+    const match = /^(?:(오늘|내일)\s*)?(?:(오전|오후)\s*)?(?:(\d{1,2}):(\d{2})|(\d{1,2}|[가-힣]+)\s*시(?:\s*(반)|\s*(\d{1,2})\s*분)?)$/.exec(part);
+    if (!match) return null;
+    if (match[1]) day = { kind: match[1] === "오늘" ? "today" : "tomorrow" };
+    const rawHour = match[3] ?? match[5]!;
+    let hour = /^\d+$/.test(rawHour) ? Number(rawHour) : KOREAN_HOURS.indexOf(rawHour);
+    const minute = match[6] ? 30 : Number(match[4] ?? match[7] ?? 0);
+    // A corrected bare spoken hour inherits the previous AM/PM. A 24-hour clock stands alone.
+    period = match[2] ?? (match[3] || hour > 12 ? "" : period);
+    if (hour < 0 || hour > 23 || minute > 59) return null;
+    if (period) {
+      if (hour < 1 || hour > 12) return null;
+      hour = hour % 12 + (period === "오후" ? 12 : 0);
+    } else if (!match[3] && hour >= 1 && hour <= 12) return null;
+    clock = [hour, minute];
+  }
+  return clock ? resolveDay(day, clock, now, zone) : null;
+}
+
 const EXACT = /^(\d{4})-(\d{2})-(\d{2})[t ](\d{2}):(\d{2})(?::(\d{2})(?:\.\d+)?)?(z|[+-]\d{2}:?\d{2})?$/;
 
 /** The time `when` names, in `zone` where it names a wall-clock time; an error the bot can act on otherwise. */
 export function parseWhen(when: string, now: number, zone: string): WhenResult {
   const text = when.trim().toLowerCase().replace(/\s+/g, " ").replace(/[.!]$/, "");
   if (!text) return { ok: false, error: WHEN_HELP };
+  if (/[가-힣]/u.test(text)) {
+    const at = koreanWhen(text, now, zone);
+    return at === null ? { ok: false, error: "날짜와 시각을 확인해 주세요. 예: 내일 오후 두 시, 오늘 14:30, 3분 뒤." } : { ok: true, at };
+  }
   const exact = EXACT.exec(text);
   if (exact) {
     const [, y, mo, d, h, mi, s, offset] = exact;

@@ -53,6 +53,7 @@ export interface CheckBackDeps {
   /** False once the bot or the conversation is gone, or the person who owns a private chat left. */
   alive(botId: string, threadId: string): boolean;
   busy(botId: string, threadId: string): boolean;
+  due?(record: CheckBackRecord): void;
   /** Writes or rewrites the record's line; returns the line's message id. */
   line(record: CheckBackRecord, line: CheckBackLine, messageId: string | undefined): string | undefined;
   /** Asks for the turn; rejects when the server refused to start it. */
@@ -175,6 +176,7 @@ export function createCheckBacks(deps: CheckBackDeps) {
       const at = now();
       for (const record of records.slice()) {
         if (record.startingAt !== undefined || at < record.dueAt || at < (waitUntil.get(record.id) ?? 0)) continue;
+        deps.due?.(record);
         if (deps.busy(record.botId, record.threadId)) { waitUntil.set(record.id, at + BUSY_RETRY_MS); continue; }
         await startOne(record, at);
       }

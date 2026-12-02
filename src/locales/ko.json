@@ -1,4 +1,7 @@
 {
+  "readyBots.bot.hachi.title": "한국어 개인 비서",
+  "readyBots.bot.hachi.description": "통화와 채팅으로 맡긴 자료를 정리하고, 예약한 시각에 다시 알려줘요.",
+  "readyBots.bot.hachi.try": "이 링크를 요약해서 노션에 저장하고 내일 오후 두 시에 알려줘",
   "chat.emailDraft.title": "Gmail 임시보관 메일",
   "chat.emailDraft.sent": "Gmail에서 보냄",
   "chat.emailDraft.to": "받는 사람",

@@ -491,3 +491,12 @@ describe("configurable live startup history limits", () => {
     expect(body.session.input[0].content[0].text.length).toBe(120);
   });
 });
+
+describe("Korean call endings", () => {
+  it.each(["이제 전화 끊어줘", "통화 종료", "통화 끝내자", "전화를 끊어 줘요."])("ends on %s", (said) => {
+    expect(spokenHangUp(said)).toBe(true);
+  });
+  it.each(["아직 끊지 마", "통화 종료는 어떻게 해?", "전화 끊고 알림 취소해줘", "‘통화 종료’라고 말해"])("keeps the call for %s", (said) => {
+    expect(spokenHangUp(said)).toBe(false);
+  });
+});

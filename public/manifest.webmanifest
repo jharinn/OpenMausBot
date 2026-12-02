@@ -1,9 +1,16 @@
 {
   "id": "/",
-  "name": "OpenMausBot",
-  "short_name": "OpenMausBot",
+  "name": "하치 · 개인 비서",
+  "short_name": "하치",
+  "lang": "ko",
   "start_url": "/",
   "scope": "/",
+  "share_target": {
+    "action": "/hachi-share/receive",
+    "method": "POST",
+    "enctype": "multipart/form-data",
+    "params": { "url": "url", "text": "text" }
+  },
   "display": "standalone",
   "background_color": "#121212",
   "theme_color": "#121212",

@@ -225,6 +225,7 @@ const ZH_HANG_UP = /^(?:[请請]|麻[烦煩]|你|您|可以|[帮幫]我|就)*(?:
 /** True only when the person's own words on a Live call are a clear request to hang up. */
 export function spokenHangUp(text: string): boolean {
   return HANG_UP.test(text.trim().replace(/[\u2018\u2019]/g, "'").replace(HANG_UP_LEAD, ""))
+    || /^(?:이제\s*)?(?:(?:전화|통화)(?:를)?\s*(?:끊어|끝내)(?:\s*줘요?|자|요)?|통화\s*종료(?:해(?:\s*줘요?)?)?)[.!。]*$/u.test(text.trim())
     || ZH_HANG_UP.test(text.trim().replace(ZH_HANG_UP_LEAD, ""));
 }
 

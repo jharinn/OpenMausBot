@@ -87,6 +87,32 @@ beforeEach(() => vi.useFakeTimers());
 afterEach(() => vi.useRealTimers());
 
 describe("LiveCallController lifecycle", () => {
+  it("accepts a repeated delegation once and keeps personal approvals on screen", async () => {
+    vi.stubEnv("HACHI_SCREEN_APPROVALS", "1");
+    try {
+      const t = setup();
+      await t.start();
+      const socket = t.socket();
+      socket.receive({ type: "session.input_transcript.delta", delta: "링크를 정리해 줘", start_ms: 10, end_ms: 20 });
+      const event = { type: "session.delegation.created", delegation: { target: "client", id: "work-1" }, offset_ms: 20 };
+      socket.receive(event);
+      socket.receive(event);
+      await vi.advanceTimersByTimeAsync(DELEGATION_SETTLE_MS);
+      expect(t.deps.send).toHaveBeenCalledTimes(1);
+      expect(socket.appends("instructions")).not.toContainEqual(expect.objectContaining({ text: LIVE_COPY.notHeard }));
+      t.message({ id: "approval", kind: "options", card: { title: "Approval needed", subtitle: "Send", options: ["Allow", "Deny"], requestId: "r1", tool: "send" } });
+      await vi.advanceTimersByTimeAsync(0);
+      socket.receive({ type: "session.input_transcript.delta", delta: "yes", start_ms: 200, end_ms: 220 });
+      socket.receive({ ...event, offset_ms: 220, delegation: { target: "client", id: "work-2" } });
+      await vi.advanceTimersByTimeAsync(CONSENT_SETTLE_MS + DELEGATION_SETTLE_MS);
+      expect(t.deps.respond).not.toHaveBeenCalled();
+      expect(t.deps.send).toHaveBeenCalledTimes(1);
+      await t.controller.shutdown();
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
+
   it("creates the session with the key and voice, attaches the sideband and goes live", async () => {
     const t = setup();
     const result = await t.controller.start({ auth: owner, ...BOT, client: "ios", sdp: "offer-sdp" });

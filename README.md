@@ -1,3 +1,5 @@
+**하치 개인 비서 포크** · [맥·Ubuntu 실행, Android 설치, 음성 및 Notion 설정](docs/hachi-personal.md)
+
 <div align="center">
 
 # OpenMausBot

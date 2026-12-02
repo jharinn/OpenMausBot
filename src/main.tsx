@@ -1,3 +1,4 @@
+import { rememberHachiShare } from "./lib/hachi-share";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import {
@@ -31,6 +32,11 @@ applySoftwareRendering();
 applyChatWidth(readChatWidth());
 startTheme();
 const pageLanguage = loadPageLanguage();
+try { rememberHachiShare(location.hash, sessionStorage); } catch { /* The URL still carries the current share. */ }
+if ("serviceWorker" in navigator && window.isSecureContext) {
+  void navigator.serviceWorker.register("/hachi-share/worker.js", { scope: "/hachi-share/" })
+    .catch(() => { /* Chat remains available when this browser disables share targets. */ });
+}
 
 // The app is its own chunk, so these pages don't parse it. Everywhere else its fetch starts now, alongside the session
 // read, instead of after it. A failed fetch renders as a throw, so PageBoundary offers a reload.

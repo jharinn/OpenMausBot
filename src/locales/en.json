@@ -1,4 +1,7 @@
 {
+  "readyBots.bot.hachi.title": "Korean personal assistant",
+  "readyBots.bot.hachi.description": "Organizes shared sources and follows up on work you hand over by voice or chat.",
+  "readyBots.bot.hachi.try": "Save this link to Notion and remind me tomorrow at 2 pm",
   "connectedWorkspaces.localTitle": "Environments on this computer",
   "connectedWorkspaces.missing": "missing",
   "connectedWorkspaces.current": "Current",

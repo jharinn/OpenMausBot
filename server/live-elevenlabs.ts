@@ -83,7 +83,7 @@ export async function setUpElevenLabsAgent(key: string, endpoint: LiveEndpoint, 
     const agent = await elevenLabsRequest(fetchImpl, key, `${endpoint.apiBase}/agents/create`, {
       name: `${product} Live calls`.slice(0, 120),
       conversation_config: {
-        agent: { first_message: "", language: "en", prompt: { prompt: `You are ${product} on a live voice call.`, tool_ids: [toolId] } },
+        agent: { first_message: "", language: process.env.HACHI_VOICE_LANGUAGE === "ko" ? "ko" : "en", prompt: { prompt: `You are ${product} on a live voice call.`, tool_ids: [toolId] } },
         asr: { user_input_audio_format: AUDIO_FORMAT },
         tts: { agent_output_audio_format: AUDIO_FORMAT },
         conversation: { client_events: CLIENT_EVENTS, max_duration_seconds: CALL_AT_MOST_SECONDS },

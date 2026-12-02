@@ -1,3 +1,4 @@
+import { screenApprovalRequired } from "./hachi-settings.ts";
 // Nothing said on the call is logged; the summary line has counters only.
 import { randomUUID } from "node:crypto";
 import { spokenConsent } from "../shared/call-consent.ts";
@@ -152,6 +153,7 @@ interface Call {
   announced: Set<string>;
   pendingCall: Set<string>;
   claimNextTerminal: boolean;
+  seenDelegations: Set<string>;
   queuedIds: Set<string>;
   typedTexts: Map<string, string>;
   batches: Map<string, string[]>;
@@ -335,6 +337,7 @@ export class LiveCallController {
       announced: new Set(),
       pendingCall: new Set(),
       claimNextTerminal: false,
+      seenDelegations: new Set(),
       queuedIds: new Set(),
       typedTexts: new Map(),
       batches: new Map(),
@@ -518,7 +521,7 @@ export class LiveCallController {
         call.transcript.addInput(String(event.delta ?? ""), Number(event.start_ms), Number(event.end_ms));
         call.heardThroughMs = Math.max(call.heardThroughMs, Number(event.end_ms) || 0);
         this.touch(call);
-        if (call.endpoint.provider !== "codex" && call.approval && !call.approval.submitted) this.scheduleConsentCheck(call);
+        if (call.endpoint.provider !== "codex" && !screenApprovalRequired() && call.approval && !call.approval.submitted) this.scheduleConsentCheck(call);
         return;
       case "session.output_transcript.delta":
         call.transcript.addOutput(Number(event.start_ms), Number(event.end_ms));
@@ -529,6 +532,8 @@ export class LiveCallController {
         const delegation = event.delegation as { id?: unknown; target?: unknown } | undefined;
         if (delegation?.target !== "client" || typeof delegation.id !== "string") return;
         const id = delegation.id;
+        if (call.seenDelegations.has(id)) return;
+        call.seenDelegations.add(id);
         const offset = Number(event.offset_ms) || 0;
         call.stats.delegations += 1;
         this.touch(call);
@@ -567,7 +572,7 @@ export class LiveCallController {
       return;
     }
     if (call.approval && !call.approval.submitted) {
-      if (call.endpoint.provider === "codex") this.append(call, "commentary", "Answer the approval request in the chat.", id);
+      if (call.endpoint.provider === "codex" || screenApprovalRequired()) this.append(call, "commentary", "Answer the approval request in the chat.", id);
       else await this.decide(call, heard.withoutEcho, id, said);
       return;
     }
@@ -803,7 +808,7 @@ export class LiveCallController {
     } else if (kind === "approval") {
       call.approval = { requestId: card.requestId, messageId: message.id, submitted: false };
       call.transcript.consumeAll();
-      const prompt = call.endpoint.provider === "codex" ? "The bot needs approval. Review the request in the chat." : LIVE_COPY.permissionRequest(spokenApprovalPrompt(card));
+      const prompt = call.endpoint.provider === "codex" || screenApprovalRequired() ? "The bot needs approval. Review the request in the chat." : LIVE_COPY.permissionRequest(spokenApprovalPrompt(card));
       this.append(call, "instructions", prompt);
     } else {
       call.question = { requestId: card.requestId, messageId: message.id, submitted: false };
