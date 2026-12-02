@@ -34,7 +34,7 @@ startTheme();
 const pageLanguage = loadPageLanguage();
 try { rememberHachiShare(location.hash, sessionStorage); } catch { /* The URL still carries the current share. */ }
 if ("serviceWorker" in navigator && window.isSecureContext) {
-  void navigator.serviceWorker.register("/hachi-share/worker.js", { scope: "/hachi-share/" })
+  void navigator.serviceWorker.register("/hachi-worker.js")
     .catch(() => { /* Chat remains available when this browser disables share targets. */ });
 }
 

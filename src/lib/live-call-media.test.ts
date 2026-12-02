@@ -461,6 +461,14 @@ describe("live call media", () => {
     expect(currentCall()).toBeNull();
   });
 
+  it("points an HTTP phone to HTTPS before requesting its microphone", async () => {
+    resetLiveMedia();
+    vi.stubGlobal("isSecureContext", false);
+    await startLiveCall({ botId: "b1", threadId: "t1" });
+    expect(liveMedia()).toMatchObject({ phase: "failed", notice: expect.stringContaining("HTTPS pairing link"), action: null });
+    expect(request).not.toHaveBeenCalled();
+  });
+
   it("explains a window without microphone support", async () => {
     resetLiveMedia();
     await startLiveCall({ botId: "b1", threadId: "t1" });

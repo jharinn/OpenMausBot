@@ -69,6 +69,7 @@ class LiveUnsupportedError extends Error {}
 let audio: HTMLAudioElement | null = null;
 const defaults: LiveMediaDeps = {
   getUserMedia: (constraints) => {
+    if (globalThis.isSecureContext === false) return Promise.reject(new LiveUnsupportedError(t("call.live.insecureAddress")));
     if (!globalThis.navigator?.mediaDevices?.getUserMedia) return Promise.reject(new LiveUnsupportedError(t("call.live.unsupported")));
     return navigator.mediaDevices.getUserMedia(constraints);
   },
