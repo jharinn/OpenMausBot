@@ -52,3 +52,20 @@ export async function sendReconciled<T>(
     }
   }
 }
+
+export interface SendMessageAction {
+  type: "send";
+  botId: string;
+  text: string;
+  sendId?: string;
+  replyToId?: string;
+  threadId?: string;
+  dataContext?: import("../../shared/data-context").DataContext;
+  pointed?: import("../../shared/app-frame/point").PointedElement[];
+  openPage?: import("../lib/open-page").OpenPage;
+  mode?: "chat" | "goal";
+  followUp?: import("../../shared/follow-up").FollowUp;
+  mentions?: string[];
+  onError?: () => void;
+  onAccepted?: () => void;
+}

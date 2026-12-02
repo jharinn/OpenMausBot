@@ -63,10 +63,19 @@ export function relayedProvider(provider: LiveProvider | undefined): "fish" | "g
 export type LiveSendResult = { kind: "started" | "steered"; messageId: string } | { kind: "queued"; queueId: string };
 export type LiveRespondResult = { ok: true } | { ok: false; error: string };
 
+export interface LiveCardResponseInput {
+  auth: RequestAuth;
+  threadId: string;
+  requestId: string;
+  behavior: "allow" | "deny" | "answer";
+  message?: string;
+  callId?: string;
+}
+
 export interface LiveCallDeps {
   store: { onChange(listener: (change: StoreChange) => void): () => void };
   send(input: { auth: RequestAuth; botId: string; threadId: string; text: string; callId: string }): Promise<LiveSendResult>;
-  respond(input: { auth: RequestAuth; threadId: string; requestId: string; behavior: "allow" | "deny" | "answer"; message?: string; callId?: string }): Promise<LiveRespondResult>;
+  respond(input: LiveCardResponseInput): Promise<LiveRespondResult>;
   queued(botId: string, threadId: string, queueId: string): boolean;
   signedIn?(auth: RequestAuth): boolean;
   personKey?(auth: RequestAuth): string | undefined;
