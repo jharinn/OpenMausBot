@@ -388,6 +388,29 @@ posixOnly("Live call e2e", () => {
     }
   }, 60_000);
 
+  it("finishes an accepted Korean request in the same chat after the caller hangs up", async () => {
+    rmSync(steerGate, { force: true });
+    const bot = await createBot("steer", "claude-fake");
+    const sse = await openSse(`${base}/api/events`);
+    const words = "자료의 제목을 정리해 줘";
+    try {
+      const { call, session } = await startCall(bot.id);
+      await live.waitForAttach(session.id);
+      live.emit(session.id, { type: "session.input_transcript.delta", delta: words, start_ms: 100, end_ms: 900 });
+      live.emit(session.id, { type: "session.delegation.created", offset_ms: 950, delegation: { id: "after-call", target: "client" } });
+      await sse.until(frame => frame.kind === "message" && frame.threadId === bot.threadId && frame.message?.via === "call" && frame.message?.text === words);
+      await expect.poll(() => isBusy(bot.id)).toBe(true);
+      expect(await post("/api/live/call/end", { callId: call.callId })).toMatchObject({ status: 200, body: { call: { status: "ended" } } });
+      writeFileSync(steerGate, "finish");
+      await expect.poll(() => isBusy(bot.id), { timeout: 20_000 }).toBe(false);
+      const { messages } = await (await fetch(`${base}/api/threads/${bot.threadId}/messages`)).json() as { messages: Array<{ role: string; kind: string; text?: string }> };
+      expect(messages.some(m => m.role === "bot" && m.kind === "text" && m.text?.includes(words))).toBe(true);
+    } finally {
+      writeFileSync(steerGate, "finish");
+      sse.close();
+    }
+  }, 40_000);
+
   it("steers a request spoken while the bot works into its turn, with the call's id", async () => {
     rmSync(steerGate, { force: true });
     const bot = await createBot("steer", "claude-fake");
