@@ -33,11 +33,12 @@ export function visibleMessages(bot: Pick<Bot, "messages" | "activeLeafId">): Me
 }
 
 /** The conversation a snapshot opens on: the one already open when the snapshot still has it, else the one to resume,
- * else the first bot. */
-export function hydratedSelectedId(selectedId: string, bots: readonly Pick<Bot, "id" | "hidden">[], groups: readonly Pick<Group, "id">[], resumeId: string | undefined): string {
+ * else the visible personal assistant when present, then the first bot. */
+export function hydratedSelectedId(selectedId: string, bots: readonly Pick<Bot, "id" | "hidden" | "name">[], groups: readonly Pick<Group, "id">[], resumeId: string | undefined): string {
   const known = (id: string) => bots.some((b) => b.id === id) || groups.some((g) => g.id === id);
   const resumed = resumeId && (bots.some((b) => b.id === resumeId && !b.hidden) || groups.some((g) => g.id === resumeId)) ? resumeId : "";
-  return selectedId && known(selectedId) ? selectedId : resumed || (bots[0]?.id ?? "");
+  if (selectedId && known(selectedId)) return selectedId;
+  return resumed || bots.find(bot => !bot.hidden && bot.name === "하치")?.id || bots[0]?.id || "";
 }
 
 export function navigatedSince(

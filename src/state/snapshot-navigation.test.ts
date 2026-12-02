@@ -1,3 +1,4 @@
+import { hydratedSelectedId } from "./snapshot-navigation";
 // @vitest-environment happy-dom
 import { createElement, type Dispatch } from "react";
 import { flushSync } from "react-dom";
@@ -189,4 +190,12 @@ describe("navigation while a reconnect snapshot is in flight", () => {
     expect(shown().messages.map(message => message.id)).toEqual(["snapshot"]);
     expect(state.groups[0]?.messages.map(message => message.id)).toEqual(["fresh-room-b"]);
   });
+});
+
+it("opens Hachi on a new device and keeps the conversation the person returned to", () => {
+  const bots = [{ id: "helper", name: "MausBot" }, { id: "personal", name: "하치" }];
+  expect(hydratedSelectedId("", bots, [], undefined)).toBe("personal");
+  expect(hydratedSelectedId("", bots, [], "helper")).toBe("helper");
+  expect(hydratedSelectedId("helper", bots, [], "personal")).toBe("helper");
+  expect(hydratedSelectedId("", [bots[0]!, { ...bots[1]!, hidden: true }], [], undefined)).toBe("helper");
 });
